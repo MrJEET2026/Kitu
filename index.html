@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WISHING YOU HOLI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <form class="lock-card" id="lockForm">
+      <p class="lock-tag">Private Surprise</p>
+      <h2 id="lockTitle">Enter Password</h2>
+      <p class="lock-note">Unlock your Holi page</p>
+      <input
+        id="passwordInput"
+        class="lock-input"
+        type="password"
+        placeholder="Type password"
+        autocomplete="off"
+        required
+      />
+      <button class="lock-btn" type="submit">Open</button>
+      <p class="lock-error" id="lockError" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="page" id="page">
+    <div class="splash tl"></div>
+    <div class="splash tr"></div>
+    <div class="splash bl"></div>
+    <div class="splash br"></div>
+    <div class="mist one"></div>
+    <div class="mist two"></div>
+
+    <main class="card" aria-label="Greeting Card">
+      <p class="tag">WISHING YOU HOLI</p>
+      <h1>Happy Holi, My Cutie pie, My Kitu</h1>
+      <p class="sub" id="romanticLine" data-messages="Every color feels brighter with you.|You are my favorite splash of happiness.|With you, every Holi feels like love.">Every color feels brighter with you.</p>
+    </main>
+
+    <div class="heart-layer" id="heartLayer" aria-hidden="true"></div>
+    <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+
+    <a class="cta" href="https://youtu.be/2vKMY75kvjI?si=rv1PUHq_nWqgWipH" target="_blank" rel="noopener noreferrer">
+      Our Soundtrack
+    </a>
+  </div>
+
+  <script>
+    const page = document.getElementById("page");
+    const particleLayer = document.getElementById("particleLayer");
+    const heartLayer = document.getElementById("heartLayer");
+    const colors = ["#ff5f8f", "#ffd166", "#7fd0ff", "#a78bfa", "#ff7ee6", "#7ae582"];
+    const heartColors = ["#ff6ea8", "#ff8fb8", "#ff7ea2", "#f78ec5"];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const romanticLine = document.getElementById("romanticLine");
+    const lockScreen = document.getElementById("lockScreen");
+    const lockForm = document.getElementById("lockForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const lockError = document.getElementById("lockError");
+    const PASSWORD = "I LOVE YOU";
+    let isUnlocked = false;
+    let heartsTimer = null;
+
+    function normalizePassword(value) {
+      return value.trim().replace(/\s+/g, " ").toUpperCase();
+    }
+
+    function unlockExperience() {
+      if (isUnlocked) return;
+      isUnlocked = true;
+      document.body.classList.add("unlocked");
+      lockScreen.setAttribute("aria-hidden", "true");
+      startTypewriter();
+
+      if (!reduceMotion && heartsTimer === null) {
+        heartsTimer = setInterval(() => spawnHeart(), 850);
+      }
+    }
+
+    function startTypewriter() {
+      if (!romanticLine || reduceMotion) return;
+
+      const raw = romanticLine.dataset.messages || "";
+      const lines = raw.split("|").map((line) => line.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+
+      let lineIndex = 0;
+
+      const typeLine = () => {
+        const full = lines[lineIndex];
+        let i = 0;
+
+        romanticLine.textContent = "";
+        romanticLine.classList.add("typing");
+
+        const typeStep = () => {
+          if (i < full.length) {
+            romanticLine.textContent += full.charAt(i);
+            i += 1;
+            setTimeout(typeStep, 65);
+            return;
+          }
+
+          romanticLine.classList.remove("typing");
+
+          setTimeout(() => {
+            lineIndex = (lineIndex + 1) % lines.length;
+            typeLine();
+          }, 1600);
+        };
+
+        typeStep();
+      };
+
+      setTimeout(typeLine, 700);
+    }
+
+
+    function burstAt(x, y) {
+      const count = window.innerWidth < 768 ? 38 : 52;
+
+      for (let i = 0; i < count; i += 1) {
+        const p = document.createElement("span");
+        p.className = "particle";
+
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 35 + Math.random() * (window.innerWidth < 768 ? 85 : 120);
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        p.style.setProperty("--x", `${x}px`);
+        p.style.setProperty("--y", `${y}px`);
+        p.style.setProperty("--dx", `${dx}px`);
+        p.style.setProperty("--dy", `${dy}px`);
+        p.style.setProperty("--size", `${4 + Math.random() * 12}px`);
+        p.style.setProperty("--dur", `${700 + Math.random() * 650}ms`);
+        p.style.setProperty("--color", colors[Math.floor(Math.random() * colors.length)]);
+
+        particleLayer.appendChild(p);
+        p.addEventListener("animationend", () => p.remove(), { once: true });
+      }
+    }
+
+    function spawnHeart(x = Math.random() * window.innerWidth, y = window.innerHeight + 24) {
+      if (reduceMotion) return;
+
+      const heart = document.createElement("span");
+      heart.className = "heart";
+      heart.style.setProperty("--x", `${x}px`);
+      heart.style.setProperty("--y", `${y}px`);
+      heart.style.setProperty("--size", `${12 + Math.random() * 14}px`);
+      heart.style.setProperty("--drift", `${-24 + Math.random() * 48}px`);
+      heart.style.setProperty("--dur", `${2800 + Math.random() * 2200}ms`);
+      heart.style.setProperty("--hue", heartColors[Math.floor(Math.random() * heartColors.length)]);
+
+      heartLayer.appendChild(heart);
+      heart.addEventListener("animationend", () => heart.remove(), { once: true });
+    }
+
+    page.addEventListener("pointerdown", (event) => {
+      if (!isUnlocked) return;
+      burstAt(event.clientX, event.clientY);
+      spawnHeart(event.clientX, event.clientY);
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (!isUnlocked) return;
+      if (event.key === "Enter" || event.key === " ") {
+        burstAt(window.innerWidth / 2, window.innerHeight / 2);
+        spawnHeart(window.innerWidth / 2, window.innerHeight / 2);
+      }
+    });
+
+    lockForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const userValue = normalizePassword(passwordInput.value);
+
+      if (userValue === normalizePassword(PASSWORD)) {
+        lockError.textContent = "";
+        unlockExperience();
+        passwordInput.value = "";
+        return;
+      }
+
+      lockError.textContent = "Wrong password. Try again.";
+    });
+
+    passwordInput.focus();
+  </script>
+</body>
+</html>
+
+
